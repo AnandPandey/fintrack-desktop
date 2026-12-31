@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'">
+  <title>FinTrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>FinTrack</h1>
+    <label>Currency
+      <select id="currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+    </label>
+    <button id="plan">Budgets &amp; bills</button>
+    <button id="manage">Categories</button>
+    <button id="import">Import CSV</button>
+    <button id="export">Export CSV</button>
+    <button id="add" title="Ctrl+N">Add transaction</button>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <div>
+        <span>Safe to spend each day</span>
+        <strong id="per-day"></strong>
+        <p id="month-note"></p>
+      </div>
+      <form id="quick">
+        <label for="line">Add in one line</label>
+        <div><input id="line" placeholder="250 chai   ·   +15000 stipend   ·   90 auto yesterday" autocomplete="off" required><button class="primary">Add</button></div>
+        <p id="quick-result" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card" id="alert-card" role="alert" hidden><ul id="alert-list"></ul><button id="alert-close">Dismiss</button></section>
+
+    <section class="card" id="budget-card" hidden><h2>Budgets this month</h2><div id="budgets"></div></section>
+
+    <section class="totals">
+      <div class="card income"><span>Income</span><strong id="income"></strong></div>
+      <div class="card expense"><span>Expenses</span><strong id="expense"></strong></div>
+      <div class="card"><span>Balance</span><strong id="balance"></strong></div>
+    </section>
+
+    <form id="filter" class="card">
+      <label>From <input type="date" name="from"></label>
+      <label>To <input type="date" name="to"></label>
+      <button>Apply</button>
+      <button type="reset">Show all</button>
+    </form>
+
+    <section class="charts">
+      <div class="card"><h2>Income and expenses by month</h2><div class="chart"><canvas id="months"></canvas></div></div>
+      <div class="card"><h2>Expenses by category</h2><div class="chart"><canvas id="cats"></canvas></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Transactions</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Category</th><th>Notes</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty">No transactions yet. Add one, or import a CSV file.</p>
+    </section>
+  </main>
+
+  <dialog id="editor">
+    <form id="entry">
+      <h2 id="editor-title">Add transaction</h2>
+      <label>Type <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      <label>Amount <input name="amount" type="number" step="0.01" min="0.01" required></label>
+      <label>Category <select name="category" required></select></label>
+      <label>Date <input name="date" type="date" required></label>
+      <label>Notes <input name="notes" maxlength="500"></label>
+      <p class="error" role="alert"></p>
+      <menu><button type="button" data-close>Cancel</button><button class="primary">Save</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="manager">
+    <h2>Categories</h2>
+    <form id="category">
+      <input name="name" placeholder="New category" maxlength="60" required>
+      <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+      <button class="primary">Add</button>
+    </form>
+    <p class="error" role="alert"></p>
+    <ul id="category-list"></ul>
+    <menu><button type="button" data-close>Close</button></menu>
+  </dialog>
+
+  <dialog id="planner">
+    <h2>Monthly budget</h2>
+    <form id="budget">
+      <select name="category"></select>
+      <input name="limit" type="number" min="0" step="1" placeholder="Limit (0 removes)" required>
+      <button class="primary">Set</button>
+    </form>
+    <h2>Repeats every month</h2>
+    <form id="bill">
+      <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+      <input name="notes" placeholder="Name, e.g. Room rent" maxlength="100" required>
+      <input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required>
+      <select name="category"></select>
+      <input name="day" type="number" min="1" max="31" placeholder="Day of month" required>
+      <button class="primary">Add</button>
+    </form>
+    <ul id="bill-list"></ul>
+    <h2>Reminders</h2>
+    <label>Remind me to log my spending at <input type="time" id="remind"></label>
+    <p><button type="button" id="test-note">Send a test pop-up</button> <span id="test-result" role="status"></span></p>
+    <p>Clear the time to turn this off. Bills are announced a day before they are due.</p>
+    <label><input type="checkbox" id="login"> Start FinTrack when I sign in</label>
+    <p class="error" role="alert"></p>
+    <menu><button type="button" data-close>Close</button></menu>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

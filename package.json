@@ -1,0 +1,51 @@
+{
+  "name": "fintrack-desktop",
+  "productName": "FinTrack",
+  "version": "1.0.0",
+  "description": "Offline expense tracker for Windows and macOS",
+  "author": "Anand Kumar Pandey",
+  "license": "MIT",
+  "main": "dist/main.js",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "chart.js": "^4.6.4",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild test/store.test.ts --bundle --platform=node --outfile=.test/store.test.js --log-level=warning && node --test .test/store.test.js",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.anandpandey.fintrack",
+    "files": [
+      "dist/**",
+      "!dist/**/*.map"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "artifactName": "FinTrack-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.finance",
+      "identity": null
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}
